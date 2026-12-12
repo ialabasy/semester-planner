@@ -2,6 +2,7 @@
 
 A drag-and-drop degree planner for the Bachelor of Business and Entrepreneurship at AUC. It is one HTML file with no build step.
 
+- A bright road-to-graduation view shows how far you are, with finished courses listed by the term you took them.
 - Drag courses from the sidebar into fall, winter, spring and summer terms.
 - Credit limits: 12 to 18 in fall and spring, up to 7 in summer, up to 4 in winter.
 - Place the CO-OP in any fall or spring term. It brings Business 360 with it (6 credits) and keeps the following winter or summer free.
