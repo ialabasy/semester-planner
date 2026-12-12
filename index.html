@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My semester planner</title>
+<meta name="claude:search" content="A drag-and-drop degree planner. Courses wait in a sidebar as coloured blocks; you drag them into fall, winter, spring and summer terms, within credit limits, place a CO-OP in any term, compare several versions of the plan, and see which prerequisites or requirements break. Also known as a course planner, four-year plan, degree audit board or registration planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#171513,#f3efe8);--mute:light-dark(#5d5750,#b5ada2);--line:light-dark(#cbc5bc,#433d37);--brick:light-dark(#b52f18,#ff8a70);
+--core:#1d5a9e;--coll:#f2b632;--bus:light-dark(#171513,#f3efe8);--busT:light-dark(#fff,#171513);--track:#c8371e;--ge:#74458c;--none:#77716a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:20px max(16px,2vw) 60px}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 8px;font-weight:700}h3{font-size:16px;margin:0;font-weight:700}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]),textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px}
+button{cursor:pointer;font-weight:500}button:disabled{opacity:.4;cursor:default}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#plan{max-width:230px;font-weight:700}
+.sum{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:14px 32px;background:var(--panel);border-radius:12px;padding:16px 20px;align-items:center}
+.sum b{display:block;font-size:28px;line-height:1.1;font-weight:800;white-space:nowrap}.sum>div>span,.sum button span{color:var(--mute);font-size:14px}
+#jump{border:0;background:none;padding:0;text-align:left}#jump.bad b{color:var(--brick)}
+.req{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.req div{font-size:13px}.req i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 0}.req u{display:block;height:100%;background:var(--c)}
+.hint{color:var(--mute);font-size:15px;margin:14px 2px}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+.year{margin-bottom:22px}.terms{display:grid;grid-template-columns:1.25fr .85fr 1.25fr 1fr;gap:10px}
+.term{background:var(--panel);border-radius:12px;padding:10px;min-height:120px;border:2px solid transparent;display:flex;flex-direction:column;gap:7px}
+.term header{display:flex;justify-content:space-between;gap:6px;align-items:baseline;padding:0 2px}
+.term header{flex-wrap:wrap}.term h3{white-space:nowrap}.term header span,.term small{font-size:13px;color:var(--mute)}
+.term small{padding:0 2px}.term .why{display:none;color:var(--brick)}
+.term .empty{flex:1;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px;color:var(--mute);font-size:13px;min-height:54px}
+.dragging .term{border-color:var(--line)}.dragging .term.no{background:color-mix(in srgb,var(--track) 15%,var(--panel))}.dragging .term.warn{background:color-mix(in srgb,var(--coll) 20%,var(--panel))}.dragging .term.over .why:not(:empty){display:block}.term header span.low{color:var(--brick);font-weight:700}.term.coop{border-color:var(--ge)}#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:98;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 18px;width:max-content;max-width:min(560px,calc(100vw - 32px));font-size:15px}#toast:empty{display:none}
+.dragging .over{border-color:var(--ink)!important}
+.card{position:relative;display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:8px 10px;min-height:52px;background:var(--c);color:var(--t,#fff);line-height:1.25;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card b{display:block;font-size:14px;padding-right:20px}.card span{font-size:13px;display:block;margin-top:2px}
+.card.lock{cursor:pointer;background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 50%,var(--panel))}
+.card.flag::after{content:"!";position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;background:#fff;color:#b52f18;font-weight:800;text-align:center;line-height:20px;font-size:14px}
+.card.ghosted{opacity:.3}
+#ghost{position:fixed;z-index:99;pointer-events:none;transform:rotate(2deg);box-shadow:0 12px 28px #0006;left:0;top:0}
+.Core{--c:var(--core)}.Collateral{--c:var(--coll);--t:#171513}.Business{--c:var(--bus);--t:var(--busT)}.Track{--c:var(--track)}.General{--c:var(--ge)}.Not{--c:var(--none)}
+aside{position:sticky;top:12px;background:var(--panel);border-radius:12px;padding:14px;border:2px solid transparent;max-height:calc(100dvh - 24px);overflow-y:auto}#issues{background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 24px}#issues h2,#issues p{grid-column:1/-1}
+#issues ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+#issues li button{border:0;background:none;padding:6px 0;text-align:left;font-weight:400;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:14px;width:100%}
+#issues h3{font-size:14px;margin:4px 0}#tray h3{font-size:14px;display:flex;justify-content:space-between;margin-top:8px}#tray h3 span{font-weight:400;color:var(--mute)}.fix{color:var(--brick)}
+#tray{display:grid;gap:7px;min-height:60px;margin:8px 0 12px}
+details{margin-bottom:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-size:22px;width:18px}details[open] summary::before{content:"–"}
+.past{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+dialog{border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#000a}
+dialog form,dialog .stackd{display:grid;gap:12px}label{display:grid;gap:4px;font-size:14px;font-weight:500}label.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.note{font-size:15px}
+.facts{display:grid;gap:6px;font-size:15px}.end{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+#state{font-size:14px;color:var(--mute)}#msg{background:var(--panel);border-radius:12px;padding:28px;max-width:60ch}
+@media(max-width:1080px){.cols{grid-template-columns:215px minmax(0,1fr);gap:14px}.terms{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:repeat(3,auto)}.req{grid-column:1/-1}}
+@media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}aside{top:0;z-index:5;max-height:none;overflow:visible;padding:10px;box-shadow:0 6px 14px #0003}aside .sub,#add{display:none}aside h2{font-size:16px;margin:0 0 4px}#tray{display:flex;overflow-x:auto;margin:0;min-height:72px}#tray h3{display:none}#tray .card{flex:0 0 168px}}
+@media(max-width:560px){.terms{grid-template-columns:minmax(0,1fr)}.term{min-height:0}.term .empty{min-height:40px}.sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:14px;align-items:start}.sum b{font-size:24px}.req{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<main>
+<div class="top"><h1>My semester planner</h1>
+<div class="row" id="tools" hidden><select id="plan" aria-label="Which plan"></select><button id="planEdit">Plan options</button><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="copy">Copy as text</button></div></div>
+<div id="msg" role="status">Loading your plan…</div>
+<div id="app" hidden>
+<div class="sum"><div><b id="cr"></b><span>credits planned</span></div><div><b id="grad"></b><span>you finish</span></div><button id="jump"><b id="nfix"></b><span>to fix</span></button><div class="req" id="req"></div></div>
+<p class="hint"><span id="how">Drag a course into a term. On a phone, hold it first, or tap it to choose a term. Outlined courses are done or already registered.</span> <span id="state" role="status"></span></p>
+<div class="cols"><aside data-term=""><h2>Courses to place</h2><p class="sub" style="font-size:14px;color:var(--mute)">Drag one into a term. Drop it back here to take it out.</p><div id="tray"></div><button id="add">Add a course</button></aside>
+<div><section id="issues"></section><div id="board"></div><button id="addYear">Show a later year</button><details id="pastBox" style="margin-top:14px"><summary id="pastT"></summary><div class="past" id="past"></div></details></div></div>
+</div></div></main>
+<div id="toast" role="status"></div><dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copyOf=x=>JSON.parse(JSON.stringify(x));
+// Degree rules: 2024-25 catalog, Bachelor of Business and Entrepreneurship
+const TOTAL=127,REQ=[['Core Curriculum',37],['Collateral',18],['Business Core',45],['Track',15],['General Elective',12]];
+const CATS=[['Freshman',22],['Humanities/Social Sciences',3],['Arab World',3],['Egypt',3],['Global',3],['Capstone outside major',3]];
+const MUST=['RHET 3210','ACCT 2001','ACCT 2002','ECON 2011','ECON 2021','MACT 2222','BADM 2001','BADM 3002','BADM 3003','BADM 4001','BADM 4900','BADM 4999','ENTR 3102','ENTR 4503','FINC 2101','MGMT 3301','MGMT 4202','MKTG 2101','MKTG 3201','MOIS 2101','OPMG 3201','OPMG 4301'];
+const ENTR=['ENTR 3201','ENTR 4301','ENTR 4302','ENTR 4303','ENTR 4501','ENTR 4502','ENTR 4970'],CAP={Fall:18,Spring:18,Summer:7,Winter:4},MIN=12,NORMAL=16,STAND={'BADM 4999':60,'ENTR 4502':60,'BUSC 4000':60,'OPMG 4301':90};
+const ORD={Winter:0,Spring:1,Summer:2,Fall:3},ti=t=>{if(!t||t=='Transfer')return 0;const [a,b]=t.split(' ');return b*4+ORD[a]};
+let db=null,C={},P={},S={},cur=null,ready={},live=false,undo=[],redo=[],busy=0,held={},extra=0,last='';
+const plan=()=>P[cur],termOf=(c,p=plan())=>c.status?c.term:(p.place||{})[c.id]||'';
+const placed=p=>Object.values(C).map(c=>({c,t:termOf(c,p)})).filter(x=>x.t);
+const count=c=>c.req=='Not counted'?0:+c.cr||0;
+const season=t=>t.split(' ')[0],main=t=>/^(Fall|Spring)/.test(t),byCode=k=>Object.values(C).find(c=>c.code==k),isCo=c=>['BUSC 4000','BUSC 4001'].includes(c.code);
+// The CO-OP lasts six months: Feb to July (spring + summer) or Aug to January (fall + winter)
+const span=t=>{if(!t||!main(t))return[];const [s,y]=t.split(' ');return s=='Fall'?[t,'Winter '+(+y+1)]:[t,'Summer '+y]};
+const coopTerm=p=>{const c=byCode('BUSC 4000');return c?termOf(c,p):''};
+const loadOf=(p,t,skip)=>placed(p).filter(x=>x.t==t&&x.c.id!=skip).reduce((a,x)=>a+count(x.c),0);
+// Returns {no:'why not'} or {place, out:[courses sent back to the sidebar]}
+function tryMove(p,id,t){const c=C[id],place={...p.place},co=byCode('BUSC 4000'),b=byCode('BUSC 4001'),out=[];
+ if(!t){place[id]='';if(c.code=='BUSC 4000'&&b&&!b.status)place[b.id]='';return{place,out}}
+ if(isCo(c)&&co&&!co.status){
+  if(!main(t))return{no:'The CO-OP lasts six months, February to July or August to January. Drop it in a Spring or Fall term.'};
+  if(t==S.exchangeTerm)return{no:`You are on exchange at ${S.exchangeName} in ${t}.`};
+  const s=span(t),L=placed(p).filter(x=>s.includes(x.t)&&!isCo(x.c));if(L.some(x=>x.c.status))return{no:`${t} already has registered courses, and the CO-OP has to be on its own.`};
+  L.forEach(x=>{place[x.c.id]='';out.push(x.c)});place[co.id]=t;if(b&&!b.status)place[b.id]=t;return{place,out}}
+ const ct=coopTerm(p);if(span(ct).includes(t))return{no:t==ct?`${t} is your CO-OP term. Only the CO-OP and Business 360 fit, 6 credits.`:`Your CO-OP runs until ${season(t)=='Winter'?'January':'July'}, so ${t} stays free.`};
+ const n=loadOf(p,t,id)+count(c);if(count(c)&&n>CAP[season(t)])return{no:`That makes ${n} credits in ${t}. The most is ${CAP[season(t)]}.`};
+ place[id]=t;return{place,out}}
+function check(p){
+ const out=[],L=placed(p),by={},add=(lvl,text,id)=>out.push({lvl,text,id}),nm=c=>c.title,sum=f=>L.filter(x=>f(x.c)).reduce((a,x)=>a+count(x.c),0);
+ L.forEach(x=>by[x.c.code]=x);const tot=sum(()=>1),full=tot>=TOTAL,late=full?'fix':'todo',end=Math.max(0,...L.filter(x=>count(x.c)).map(x=>ti(x.t))),ct=coopTerm(p),sp=span(ct);
+ const before=t=>L.filter(x=>ti(x.t)<ti(t)).reduce((a,x)=>a+count(x.c),0);
+ for(const {c,t} of L){if(c.status)continue;
+  for(const n of c.needs||[]){const y=by[n];if(!y)add(late,`${nm(c)} needs ${n} first.`,c.id);else if(ti(y.t)>=ti(t))add('fix',`${nm(c)} must come after ${nm(y.c)}.`,c.id)}
+  if(STAND[c.code]&&before(t)<STAND[c.code])add(late,`${nm(c)} needs ${STAND[c.code]} credits first. You have ${before(t)} before ${t}.`,c.id);
+  if(['BADM 4001','BADM 4900'].includes(c.code)&&full&&ti(t)!=end)add('ask',`${nm(c)} needs graduating senior standing. Ask your advisor, as it isn't in your last term.`,c.id);
+  if(c.code=='BADM 4900'){const l=Object.values(C).filter(x=>x.req=='Business Core'&&!['BADM 4900','BADM 4001'].includes(x.code)&&(!termOf(x,p)||ti(termOf(x,p))>=ti(t)));if(l.length)add(l.some(x=>termOf(x,p))?'fix':late,`Finish ${l.length>3?l.length+' more Business Core courses':l.map(nm).join(', ')} before the Graduation Project.`,c.id)}
+  if(sp.includes(t)&&!isCo(c))add('fix',`${nm(c)} can't be taken during the CO-OP.`,c.id);
+  if(c.code=='BUSC 4001'&&ct!=t)add('fix',`${nm(c)} is taken in the same term as the CO-OP.`,c.id);
+ }
+ if(ct&&!main(ct))add('fix','The CO-OP has to start in a Fall or Spring term.');
+ const wait=Object.values(C).filter(c=>!termOf(c,p)&&(MUST.includes(c.code)||c.req=='Core Curriculum'&&CATS.some(([n,k])=>n==c.cat&&sum(x=>x.req=='Core Curriculum'&&x.cat==n)<k)));
+ if(wait.length)add('todo',`${wait.length} required course${wait.length>1?'s':''} still to place.`);
+ for(const m of MUST)if(!byCode(m))add('fix',`${m} is required but was deleted. Add it again.`);
+ for(const [n,k] of CATS){const d=k-sum(c=>c.req=='Core Curriculum'&&c.cat==n);if(d>0&&!wait.some(c=>c.cat==n))add('fix',`Core, ${n}: ${d} credits missing.`)}
+ for(const n of ['Track','General Elective']){const d=REQ.find(r=>r[0]==n)[1]-sum(c=>c.req==n),w=n=='Track'?'track courses':'general electives';if(d>0)add('todo',`${d} credits of ${w} still to place.`);else if(d<0)add('ask',`${-d} credits more ${w} than you need.`)}
+ const tr=L.filter(x=>x.c.req=='Track');
+ if(p.track=='Entrepreneurship')tr.filter(x=>!ENTR.includes(x.c.code)).forEach(x=>add('fix',`${nm(x.c)} isn't on the Entrepreneurship track list.`,x.c.id));
+ else{const a={};tr.forEach(x=>{const k=x.c.code.slice(0,4);a[k]=(a[k]||0)+count(x.c)});for(const k in a)if(a[k]>6)add('fix',`The Corporate track allows 6 credits of ${k}; you have ${a[k]}.`)}
+ for(const t of new Set(L.filter(x=>!x.c.status&&x.t!='Transfer').map(x=>x.t))){const n=loadOf(p,t),m=CAP[season(t)];if(n>m)add('fix',`${t} has ${n} credits. The most is ${m}.`);
+  else if(main(t)&&n>NORMAL)add(before(t)<60?late:'ask',before(t)<60?`${t} is an overload (${n} credits), which needs 60 credits first.`:`${t} is an overload (${n} credits): get AUC's permission, and expect extra fees.`);
+  else if(main(t)&&n<MIN&&t!=ct&&!(full&&ti(t)==end))add(late,`${t} has ${n} credits. The least is ${MIN}.`)}
+ if(S.exchangeTerm){const v=L.filter(x=>x.t==S.exchangeTerm&&!x.c.status),a=v.filter(x=>!x.c.host).length,b=v.filter(x=>!x.c.approved).length;if(a)add('ask',`${a} exchange course${a>1?'s have':' has'} no ${S.exchangeName} match yet.`);if(b)add('ask',`${b} exchange course${b>1?'s':''} still need${b>1?'':'s'} approval.`)}
+ const u=L.filter(x=>/\(/.test(x.c.code)&&!x.c.status).length;if(u)add('ask',`${u} course${u>1?'s still need exact codes':' still needs an exact code'}.`);
+ const et=L.find(x=>count(x.c)&&ti(x.t)==end)?.t||'',done=full&&!out.some(x=>x.lvl=='todo');return{out,tot,done,end:et&&et==ct?sp[1]:et,sum,ct,sp};
+}
+const card=(c,flag)=>`<button class="card ${esc(c.req.split(' ')[0])} ${c.status?'lock':''} ${flag?'flag':''}" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span>${esc(c.code)}, ${esc(c.cr)} cr${c.status?' · '+esc(c.status):''}${!c.status&&c.host&&termOf(c)==S.exchangeTerm?' · '+esc(c.host):''}</span></button>`;
+const years=()=>{const open=placed(plan()).filter(x=>x.t!='Transfer'&&x.c.status!='Done').map(x=>ti(x.t)),now=new Date(),ny=now.getFullYear()-(now.getMonth()<8?1:0),ay=i=>i%4==3?Math.floor(i/4):Math.floor(i/4)-1;
+ const a=Math.min(ny,...open.map(ay)),z=Math.max(2028+extra,...open.map(ay));return Array.from({length:z-a+1},(_,i)=>a+i)};
+const termsIn=y=>[`Fall ${y}`,`Winter ${y+1}`,`Spring ${y+1}`,`Summer ${y+1}`],LAST='Spring 2029';
+const shows=y=>{const m=Math.max(ti(LAST)+extra*4,...placed(plan()).map(x=>ti(x.t)));return termsIn(y).filter(t=>ti(t)<=m)};
+function render(){
+ if(!live||!plan())return;const p=plan(),r=check(p),fix=r.out.filter(x=>x.lvl=='fix'),todo=r.out.filter(x=>x.lvl=='todo'),ask=r.out.filter(x=>x.lvl=='ask'),bad=new Set(fix.map(x=>x.id)),foc=document.activeElement?.dataset?.id;
+ $('#plan').innerHTML=Object.values(P).sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>`<option value="${esc(x.id)}" ${x.id==cur?'selected':''}>${esc(x.name)}</option>`).join('');
+ $('#cr').textContent=`${r.tot} of ${TOTAL}`;$('#grad').textContent=r.done?r.end:`${Math.max(0,TOTAL-r.tot)} credits`;$('#grad').nextElementSibling.textContent=r.done?'you finish':'left to place';$('#nfix').textContent=fix.length?`${fix.length} thing${fix.length>1?'s':''}`:'Nothing';$('#jump').className=fix.length?'bad':'';
+ $('#req').innerHTML=REQ.map(([n,k])=>{const v=r.sum(c=>c.req==n);return`<div class="${n.split(' ')[0]}">${n}<br>${v} of ${k}<i><u style="width:${Math.min(100,v/k*100)}%"></u></i></div>`}).join('');
+ const ys=years(),shown=new Set(ys.flatMap(shows)),L=placed(p);
+ $('#board').innerHTML=ys.map(y=>`<section class="year"><h2>${y} to ${y+1}</h2><div class="terms">${shows(y).map(t=>{const l=L.filter(x=>x.t==t),n=l.reduce((a,x)=>a+count(x.c),0),open=!l.some(x=>x.c.status),co=t==r.ct,off=!co&&r.sp.includes(t);
+  const lab=co?`${n} cr, CO-OP`:off?'':!open?`${n} cr`:main(t)?`${n} of ${MIN}\u2013${CAP.Fall} cr`:`${n} of ${CAP[season(t)]} cr`;
+  return`<div class="term ${co||off?'coop':''}" data-term="${t}"><header><h3>${t}</h3><span class="${open&&main(t)&&!co&&n&&n<MIN?'low':''}">${lab}</span></header>${t==S.exchangeTerm?`<small>Exchange: ${esc(S.exchangeName)}</small>`:''}<small class="why"></small>${l.map(x=>card(x.c,bad.has(x.c.id))).join('')||`<div class="empty">${off?`On CO-OP until ${season(t)=='Winter'?'January':'July'}`:'Drop courses here'}</div>`}</div>`}).join('')}</div></section>`).join('');
+ const old=L.filter(x=>!shown.has(x.t)).sort((a,b)=>ti(a.t)-ti(b.t));$('#pastBox').hidden=!old.length;$('#pastT').textContent=`Earlier terms: ${old.reduce((a,x)=>a+count(x.c),0)} credits`;$('#past').innerHTML=old.map(x=>`<div><small>${esc(x.t)}</small>${card(x.c)}</div>`).join('');
+ const tray=Object.values(C).filter(c=>!termOf(c)),groups=[['CO-OP',tray.filter(isCo)],...REQ.map(([n])=>[n,tray.filter(c=>c.req==n&&!isCo(c))]),['Not counted',tray.filter(c=>c.req=='Not counted')]],sc=$('#tray').scrollLeft;
+ $('#tray').innerHTML=groups.filter(g=>g[1].length).map(([n,l])=>`<h3>${n}<span>${l.length}</span></h3>${l.sort((a,b)=>(a.code<b.code?-1:1)).map(c=>card(c)).join('')}`).join('')||'<p style="font-size:14px">Every course is placed.</p>';$('#tray').scrollLeft=sc;
+ const li=a=>`<ul>${a.map(x=>`<li>${x.id?`<button data-open="${esc(x.id)}">${esc(x.text)}</button>`:esc(x.text)}</li>`).join('')}</ul>`;
+ const sec=(n,a,k='')=>a.length?`<div><h3 class="${k}">${n}</h3>${li(a)}</div>`:'';
+ $('#issues').innerHTML=`<h2>Plan check</h2>${sec('Fix',fix,'fix')}${sec('Still to do',todo)}${sec('Confirm',ask)}${fix.length||todo.length?'':'<p style="font-size:14px">Every rule in this planner is met.</p>'}`;
+ $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
+ if(foc)document.querySelector(`.card[data-id="${CSS.escape(foc)}"]`)?.focus({preventScroll:true});
+}
+// saving: one queue, changed fields only
+let q=Promise.resolve();const say=t=>$('#state').textContent=t;
+const getD=path=>{const [k,i]=path.split('/');return(k=='plans'?P:C)[i]},putD=(path,v)=>{const [k,i]=path.split('/'),o=k=='plans'?P:C;v?o[i]=copyOf(v):delete o[i]};
+const strip=v=>{const d=copyOf(v);delete d.id;return d};
+function send(ops){busy++;say('Saving…');q=q.then(async()=>{for(const {path,a,b} of ops){const d=db.doc(path);
+  if(!b)await d.delete();else if(!a)await d.set(strip(b));else{const u={};for(const k in strip(b))if(JSON.stringify(a[k])!=JSON.stringify(b[k])){if(k=='place'){u.place={};for(const i in b.place)if((a.place||{})[i]!==b.place[i])u.place[i]=b.place[i];for(const i in a.place||{})if(!(i in b.place))u.place[i]=''}else u[k]=b[k]}for(const k in strip(a))if(!(k in b))u[k]=Array.isArray(a[k])?[]:'';if(Object.keys(u).length)await d.update(u)}}
+  say('Saved')}).catch(e=>say(e?.code=='quota_exceeded'?'Not saved: storage is full.':'Not saved. Check your connection, reload, and try again.')).finally(()=>{busy--;if(!busy)for(const k in held){take(k,held[k]);delete held[k]}})}
+function apply(ops){ops.forEach(o=>putD(o.path,o.b));if(!P[cur])cur=Object.keys(P)[0];render();send(ops)}
+function change(ops){ops=ops.map(o=>({path:o.path,a:getD(o.path)?copyOf(getD(o.path)):null,b:o.b?copyOf(o.b):null}));undo.push(ops);if(undo.length>60)undo.shift();redo=[];apply(ops)}
+const flip=ops=>ops.map(o=>({path:o.path,a:o.b,b:o.a})).reverse();
+const doUndo=()=>{const o=undo.pop();if(o){redo.push(o);apply(flip(o))}},doRedo=()=>{const o=redo.pop();if(o){undo.push(o);apply(o)}};
+let tt;const toast=s=>{clearTimeout(tt);$('#toast').textContent=s;tt=setTimeout(()=>$('#toast').textContent='',6500)};
+function move(id,t){const p=plan();if(termOf(C[id])==t)return;const m=tryMove(p,id,t);if(m.no)return toast(m.no);change([{path:'plans/'+cur,b:{...p,place:m.place}}]);
+ toast(m.out.length?`Back in the sidebar: ${m.out.map(c=>c.title).join(', ')}. Undo puts ${m.out.length>1?'them':'it'} back.`:'')}
+// dragging
+let d=null,raf=0,noClick=0;
+function start(){d.on=true;d.el.classList.add('ghosted');const r=d.el.getBoundingClientRect();d.g=d.el.cloneNode(true);d.g.id='ghost';d.g.classList.remove('ghosted');d.g.style.width=r.width+'px';d.dx=d.x0-r.left;d.dy=d.y0-r.top;document.body.append(d.g);document.body.classList.add('dragging');
+ const p=plan();document.querySelectorAll('.term').forEach(z=>{const m=tryMove(p,d.id,z.dataset.term),w=m.no?null:check({...p,place:m.place}).out.find(x=>x.lvl=='fix'&&x.id==d.id);z.classList.toggle('no',!!m.no);z.classList.toggle('warn',!!w);z.querySelector('.why').textContent=m.no||w?.text||(m.out.length?`${m.out.length} course${m.out.length>1?'s go':' goes'} back to the sidebar.`:'')});navigator.vibrate?.(15);tick()}
+function tick(){if(!d?.on)return;d.g.style.left=d.x-d.dx+'px';d.g.style.top=d.y-d.dy+'px';const h=innerHeight,e=70;if(d.y<e)scrollBy(0,-(e-d.y)/5);else if(d.y>h-e)scrollBy(0,(d.y-h+e)/5);
+ const z=document.elementFromPoint(d.x,d.y)?.closest('[data-term]');if(z!=d.z){d.z?.classList.remove('over');z?.classList.add('over');d.z=z}raf=requestAnimationFrame(tick)}
+function stop(drop){if(!d)return;clearTimeout(d.tm);const x=d;d=null;if(!x.on)return;const z=document.elementFromPoint(x.x,x.y)?.closest('[data-term]');if(z!=x.z){x.z?.classList.remove('over');x.z=z}cancelAnimationFrame(raf);x.g.remove();x.el.classList.remove('ghosted');x.z?.classList.remove('over');document.body.classList.remove('dragging');noClick=Date.now();if(drop&&x.z)move(x.id,x.z.dataset.term)}
+addEventListener('pointerdown',e=>{const el=e.target.closest?.('.card');if(!el||el.classList.contains('lock')||e.button||!live||d)return;d={el,id:el.dataset.id,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!='mouse'};if(d.touch)d.tm=setTimeout(()=>d&&start(),260)});
+addEventListener('pointermove',e=>{if(!d||e.pointerId!=d.pid)return;d.x=e.clientX;d.y=e.clientY;if(d.on)return;const far=Math.hypot(d.x-d.x0,d.y-d.y0);if(d.touch){if(far>10)stop()}else if(far>5)start()});
+addEventListener('pointerup',e=>{if(d&&e.pointerId==d.pid)stop(true)});addEventListener('pointercancel',()=>stop());
+addEventListener('touchmove',e=>{if(d?.on)e.preventDefault()},{passive:false});addEventListener('contextmenu',e=>{if(d?.touch)e.preventDefault()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&d)stop();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!$('#dlg').open&&live){e.preventDefault();e.shiftKey?doRedo():doUndo()}});
+// dialogs
+const dlg=$('#dlg'),opt=(l,v)=>l.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`}).join('');
+const allTerms=()=>years().flatMap(shows);
+function openCourse(id){const c=C[id],t=termOf(c),w=check(plan()).out.filter(x=>x.id==id),n=c.needs||[];
+ dlg.innerHTML=`<div class="stackd"><div><h2>${esc(c.title)}</h2><p class="note">${esc(c.code)}, ${esc(c.cr)} credits. ${esc(c.req)}${c.cat?', '+esc(c.cat):''}</p></div>
+ ${w.length?`<div class="facts fix">${w.map(x=>`<p>${esc(x.text)}</p>`).join('')}</div>`:''}
+ <div class="facts">${c.prereq?`<p><b>Catalog prerequisite:</b> ${esc(c.prereq)}</p>`:''}${c.host?`<p><b>Exchange match:</b> ${esc(c.host)}</p>`:''}${c.prof?`<p><b>Professor:</b> ${esc(c.prof)}</p>`:''}${c.note?`<p>${esc(c.note)}</p>`:''}</div>
+ ${c.status?`<p class="note">${esc(c.status)}, ${esc(t)}. This one doesn't move.</p>`:`<label>Term in this plan<select id="mv">${opt([['','In the sidebar'],...allTerms()],t)}</select></label>`}
+ <div class="end"><button id="ed">Edit details</button><button class="main" id="x">Done</button></div></div>`;
+ dlg.showModal();$('#x').onclick=()=>dlg.close();$('#ed').onclick=()=>editCourse(id);if($('#mv'))$('#mv').onchange=e=>{move(id,e.target.value);dlg.close()}}
+function editCourse(id){const c=id?C[id]:{code:'',title:'',cr:3,req:'General Elective',cat:'',needs:[],note:'',prof:'',host:''};
+ dlg.innerHTML=`<form><h2>${id?'Edit course':'Add a course'}</h2><label>Name<input name="title" required maxlength="90" value="${esc(c.title)}"></label>
+ <div class="two"><label>Code<input name="code" required maxlength="20" value="${esc(c.code)}"></label><label>Credits<input name="cr" type="number" min="0" max="12" required value="${esc(c.cr)}"></label>
+ <label>Counts toward<select name="req">${opt([...REQ.map(r=>r[0]),'Not counted'],c.req)}</select></label><label>Core category<select name="cat">${opt([['','None'],...CATS.map(x=>x[0])],c.cat||'')}</select></label>
+ <label>Status<select name="status">${opt([['','Still planning'],'Registered','In progress','Done'],c.status||'')}</select></label><label>Term, once registered<select name="term">${opt(['Transfer',...Array.from({length:8},(_,i)=>termsIn(2024+i)).flat()].filter((t,i,a)=>a.indexOf(t)==i),c.term||termOf(c)||allTerms()[0])}</select></label></div>
+ <label>Must come after (course codes, separated by commas)<input name="needs" value="${esc((c.needs||[]).join(', '))}"></label>
+ <label>Exchange match<input name="host" value="${esc(c.host||'')}"></label><label class="chk"><input type="checkbox" name="approved" ${c.approved?'checked':''}>Exchange match approved</label>
+ <label>Professor<input name="prof" value="${esc(c.prof||'')}"></label><label>Notes<textarea name="note" rows="3">${esc(c.note||'')}</textarea></label>
+ <div class="end"><div class="row"><button type="button" id="x">Cancel</button>${id?'<button type="button" id="del">Delete everywhere</button>':''}</div><button class="main">Save</button></div></form>`;
+ if(!dlg.open)dlg.showModal();$('#x').onclick=()=>dlg.close();
+ if(id)$('#del').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Delete from every plan?';return}dlg.close();change([{path:'courses/'+id,b:null}])};
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),b={...c};for(const k of ['title','code','req','cat','status','term','host','prof','note'])b[k]=(f.get(k)||'').trim();b.code=b.code.toUpperCase().replace('(TBD)','(tbd)');b.cr=+f.get('cr');b.approved=!!f.get('approved');b.needs=f.get('needs').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);if(b.req!='Core Curriculum')b.cat='';
+  const nid=id||'c'+Date.now().toString(36);b.id=nid;dlg.close();change([{path:'courses/'+nid,b}]);if(!id)say('Added to the sidebar. Drag it into a term.')}}
+$('#planEdit').onclick=()=>{const p=plan();dlg.innerHTML=`<form><h2>Plan options</h2><label>Name<input name="name" required maxlength="40" value="${esc(p.name)}"></label><label>Track<select name="track">${opt(['Corporate','Entrepreneurship'],p.track||'Corporate')}</select></label>
+ <p class="note">Copy a plan to try an idea without changing this one.</p><div class="row"><button type="button" id="dup">Make a copy</button><button type="button" id="clr">Empty this plan</button><button type="button" id="bak">Back up or load</button></div><div class="end"><div class="row">${Object.keys(P).length>1?'<button type="button" id="del">Delete plan</button>':''}</div><div class="row"><button type="button" id="x">Cancel</button><button class="main">Save</button></div></div></form>`;dlg.showModal();$('#x').onclick=()=>dlg.close();
+ $('#dup').onclick=()=>{const id='p'+Date.now().toString(36),b={...copyOf(p),id,name:('Copy of '+p.name).slice(0,40),order:Date.now()};dlg.close();change([{path:'plans/'+id,b}]);pick(id)};
+ $('#clr').onclick=()=>{dlg.close();change([{path:'plans/'+cur,b:{...p,place:{}}}]);toast('Plan emptied. Undo brings it back.')};$('#bak').onclick=backup;
+ if($('#del'))$('#del').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Really delete it?';return}dlg.close();change([{path:'plans/'+cur,b:null}])};
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);dlg.close();change([{path:'plans/'+cur,b:{...p,name:f.get('name').trim()||p.name,track:f.get('track')}}])}};
+function backup(){dlg.innerHTML=`<form><h2>Back up or load</h2><label>Your plans as text. Copy it somewhere safe, or paste a backup here.<textarea id="bt" rows="8" spellcheck="false">${esc(JSON.stringify({courses:C,plans:P,settings:S}))}</textarea></label><label>Or choose a backup file<input type="file" id="bf" accept=".json"></label><p class="note fix" id="be"></p><div class="end"><div class="row"><button type="button" id="x">Cancel</button><button type="button" id="bc">Copy</button></div><button class="main">Load this backup</button></div></form>`;
+ $('#x').onclick=()=>dlg.close();$('#bc').onclick=async()=>{try{await navigator.clipboard.writeText($('#bt').value);$('#be').textContent='Copied.'}catch{$('#bt').select()}};$('#bf').onchange=async e=>{$('#bt').value=await e.target.files[0].text()};
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let j;try{j=JSON.parse($('#bt').value);const s=v=>typeof v=='string';if(!Object.keys(j.plans).length||!Object.values(j.courses).every(c=>s(c.code)&&s(c.title)&&s(c.req)&&isFinite(c.cr))||!Object.values(j.plans).every(p=>s(p.name)))throw 0}catch{$('#be').textContent="That isn't a planner backup. Nothing was changed.";return}
+  const ops=[];for(const [k,n,o] of [['plans',j.plans,P],['courses',j.courses,C]]){for(const i in n)ops.push({path:k+'/'+i,b:{...n[i],id:i}});for(const i in o)if(!(i in n))ops.push({path:k+'/'+i,b:null})}
+  if(local&&j.settings)S=j.settings;dlg.close();change(ops);toast('Backup loaded.')}}
+const pick=id=>{cur=id;extra=0;try{localStorage.setItem('planner-open',id)}catch{}render()};
+$('#plan').onchange=e=>pick(e.target.value);$('#undo').onclick=doUndo;$('#redo').onclick=doRedo;$('#add').onclick=()=>editCourse();$('#addYear').onclick=()=>{extra++;render()};
+$('#jump').onclick=()=>$('#issues').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+$('#copy').onclick=async()=>{const L=placed(plan()),ts=[...new Set(L.filter(x=>x.c.status!='Done').map(x=>x.t))].sort((a,b)=>ti(a)-ti(b)),s=plan().name+'\n'+ts.map(t=>{const l=L.filter(x=>x.t==t);return`\n${t} (${l.reduce((a,x)=>a+count(x.c),0)} credits)\n`+l.map(x=>`- ${x.c.code}: ${x.c.title}`).join('\n')}).join('\n');try{await navigator.clipboard.writeText(s);say('Copied.')}catch{dlg.innerHTML=`<div class="stackd"><h2>Copy this text</h2><textarea rows="14" readonly>${esc(s)}</textarea><button id="x">Close</button></div>`;dlg.showModal();$('#x').onclick=()=>dlg.close()}};
+addEventListener('click',e=>{const el=e.target.closest?.('.card,[data-open]');if(!el||Date.now()-noClick<350)return;const id=el.dataset.id||el.dataset.open;if(C[id])openCourse(id)});
+// A copy hosted outside claude.ai keeps plans in this browser and starts from the plain catalog list
+const START=[["CORE 1010","Freshman Seminar",3,"Core Curriculum","Freshman",[],""],["CORE (Culture)","Cultural Foundations course",3,"Core Curriculum","Freshman",[],""],["RHET 1010","Freshman Writing",3,"Core Curriculum","Freshman",[],""],["RHET 1020","Research Writing",3,"Core Curriculum","Freshman",[],""],["SCI 1020","Scientific Thinking",3,"Core Curriculum","Freshman",[],""],["SCI (Lab)","Science course with lab",4,"Core Curriculum","Freshman",[],""],["PHIL 2100","Philosophical Thinking",3,"Core Curriculum","Freshman",[],""],["LALT 1020","Libraries & Learning Technologies",0,"Core Curriculum","Freshman",[],""],["CORE (Humanities)","Humanities or Social Sciences course",3,"Core Curriculum","Humanities/Social Sciences",[],""],["CORE (Arab)","Arab World Studies course",3,"Core Curriculum","Arab World",[],""],["CORE (Egypt)","Egypt Studies course",3,"Core Curriculum","Egypt",[],""],["CORE (Global)","Global Studies course",3,"Core Curriculum","Global",[],""],["CORE (Capstone)","Core Capstone course outside the major",3,"Core Curriculum","Capstone outside major",[],""],["ACCT 2001","Financial Accounting",3,"Collateral","",[],""],["ACCT 2002","Managerial Accounting",3,"Collateral","",[],""],["ECON 2011","Intro to Microeconomics",3,"Collateral","",[],""],["ECON 2021","Intro to Macroeconomics",3,"Collateral","",[],""],["MACT 2222","Statistics for Business",3,"Collateral","",[],""],["RHET 3210","Business Communication",3,"Collateral","",["RHET 1020"],"RHET 1020"],["BADM 2001","Introduction to Business",3,"Business Core","",[],""],["BADM 3002","International Business",3,"Business Core","",["BADM 2001","MKTG 2101"],"BADM 2001 + MKTG 2101"],["BADM 3003","Decision Making for Sustainable Organizations",3,"Business Core","",[],""],["BADM 4001","Business Strategy (major capstone)",3,"Business Core","",["MKTG 2101","FINC 2101","OPMG 3201"],"MKTG 2101 + FINC 2101 + OPMG 3201"],["BADM 4900","Graduation Project",3,"Business Core","",[],"All Business Core courses + graduating senior standing"],["BADM 4999","Internship and Assessment",0,"Business Core","",[],"Junior standing"],["ENTR 3102","Entrepreneurship & Innovation",3,"Business Core","",[],""],["ENTR 4503","Digital Strategy",3,"Business Core","",["ENTR 3102"],"ENTR 3102"],["FINC 2101","Business Finance",3,"Business Core","",[],""],["MGMT 3301","Business Law (Commercial & Fiscal)",3,"Business Core","",["BADM 2001"],"BADM 2001"],["MGMT 4202","Managing the Human Capital",3,"Business Core","",["BADM 2001"],"BADM 2001"],["MKTG 2101","Principles of Marketing",3,"Business Core","",[],""],["MKTG 3201","Marketing Research",3,"Business Core","",["MKTG 2101","MACT 2222"],"MKTG 2101 + MACT 2222"],["MOIS 2101","Intro to Information Systems/Technology",3,"Business Core","",[],""],["OPMG 3201","Operations for Sustainable Advantage",3,"Business Core","",["MACT 2222"],"MACT 2222"],["OPMG 4301","Supply Chain Management",3,"Business Core","",["OPMG 3201"],"OPMG 3201 + senior standing"],["ENTR 3201","Entrepreneurial Finance & Venture Capital",3,"Track","",["FINC 2101"],"FINC 2101"],["ENTR 4301","Entrepreneurship Lab",3,"Track","",[],""],["ENTR 4302","Corporate Entrepreneurship & Innovation",3,"Track","",["ENTR 3102"],"ENTR 3102"],["ENTR 4303","Social Entrepreneurship, Innovation and Sustainability",3,"Track","",[],""],["ENTR 4501","Managing and Growing Family Businesses",3,"Track","",[],""],["ENTR 4502","Innovation and Technology",3,"Track","",[],""],["GE (1)","General elective 1",3,"General Elective","",[],""],["GE (2)","General elective 2",3,"General Elective","",[],""],["GE (3)","General elective 3",3,"General Elective","",[],""],["GE (4)","General elective 4",3,"General Elective","",[],""],["BUSC 4000","Experiential Learning: CO-OP",3,"General Elective","",[],"Junior standing (60 credits) + selection by the School of Business"],["BUSC 4001","Business 360 (seminar alongside CO-OP)",3,"General Elective","",[],""]];
+let local=false;
+function openLocal(){local=true;clearTimeout(tm);let j;try{j=JSON.parse(localStorage.getItem('planner-data'))}catch{}
+ if(j?.plans&&Object.keys(j.plans).length){C=j.courses;P=j.plans;S=j.settings||{}}else{START.forEach(([code,title,cr,req,cat,needs,prereq])=>{const id=code.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');C[id]={id,code,title,cr,req,cat,needs,prereq,status:'',term:''}});P={mine:{id:'mine',name:'My plan',track:'Entrepreneurship',order:0,place:{}}}}
+ const keep=async()=>{localStorage.setItem('planner-data',JSON.stringify({courses:C,plans:P,settings:S}))};db={doc:()=>({set:keep,update:keep,delete:keep})};
+ let s;try{s=localStorage.getItem('planner-open')}catch{}cur=P[s]?s:Object.keys(P)[0];live=true;$('#msg').hidden=true;$('#app').hidden=$('#tools').hidden=false;render()}
+// loading
+function take(k,snap){const o={};snap.docs.forEach(s=>o[s.id]={...copyOf(s.data()),id:s.id});if(k=='plans')P=o;else if(k=='courses')C=o;else S=o.main||{};if(!snap.metadata.fromCache)ready[k]=1;
+ if(ready.plans&&ready.courses&&ready.settings){clearTimeout(tm);if(!Object.keys(P).length){$('#msg').textContent='There is no plan here yet.';$('#msg').hidden=false;return}live=true;if(!P[cur]){let s;try{s=localStorage.getItem('planner-open')}catch{}cur=P[s]?s:Object.values(P).sort((a,b)=>(a.order||0)-(b.order||0))[0].id}$('#msg').hidden=true;$('#app').hidden=$('#tools').hidden=false;if(!d?.on)render();else q=q.then(render)}}
+const fail=t=>{if(live)say(t);else{$('#msg').hidden=false;$('#msg').textContent=t}};
+const tm=setTimeout(()=>fail('Your plan is taking longer than usual to load. It will appear here as soon as it arrives.'),10000);
+(async()=>{if(!window.claude&&/(^|\.)github\.io$|^localhost$|^127\.|^$/.test(location.hostname))return openLocal();db=await window.claude?.use?.('db')??null;if(!db){clearTimeout(tm);return fail('Open this page while signed in to claude.ai to see your plan.')}
+ for(const k of ['courses','plans','settings'])db.collection(k).onSnapshot(s=>{if(busy||d?.on)held[k]=s;else take(k,s);if(held[k]&&!busy){const w=setInterval(()=>{if(!d&&!busy){clearInterval(w);if(held[k]){take(k,held[k]);delete held[k]}}},200)}},()=>{clearTimeout(tm);fail('The connection to your plan was lost. Reload the page to continue.')})})();
+}
+</script></body></html>
